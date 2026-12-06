@@ -399,6 +399,9 @@ def enrich(auto):
                 item['ai_denied'] = item.get('ai_denied', 0) + 1
                 item['ai_denied_on'] = quota_day()
                 perm_fail += 1
+                if perm_fail < 3:
+                    enrich.failed -= 1   # 생방송 직후 영상의 일시적 오류 → 실행 실패로 표시하지 않음 (다음 날 다시 시도)
+                    print('    (방금 올라온 영상이라 아직 볼 수 없음 — 내일 다시 정리합니다)')
                 if perm_fail >= 3 and not done:
                     break
             continue
