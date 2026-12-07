@@ -335,7 +335,7 @@ def _to_item(item, res):
         item['timeline'] = tl
     if res.get('situation') in SITUATIONS:
         item['situation'] = res['situation']
-    if res.get('category') in CATEGORIES:
+    if res.get('category') in CATEGORIES and item.get('source') != 'band':   # 밴드는 제목으로 분류(drive_ingest.band_category)
         item['categoryKo'] = res['category']
     item['ai'] = True
     item['ai_v'] = AI_VERSION

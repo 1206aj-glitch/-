@@ -368,6 +368,9 @@ def main():
         sys.exit('index.html 에 자동 등록 영역(AUTO_SERMONS)이 없습니다.')
 
     auto = json.loads(read_block(html, AUTO_S, AUTO_E).strip().removeprefix('var AUTO_SERMONS =').rstrip(';').strip() or '[]')
+    for it in auto:   # 밴드 영상 분류는 제목 기준(수요·금요·새벽예배)으로 맞춤
+        if it.get('source') == 'band':
+            it['categoryKo'] = drive_ingest.band_category(it['title'])
     ai_enrich.progress.hook = lambda: checkpoint(auto)   # 한 편씩 바로 사이트에 저장
     existing = set(re.findall(r'\bid\s*:\s*"([\w-]{11})"', html)) | set(re.findall(r'"id"\s*:\s*"([\w-]{11})"', html))
 

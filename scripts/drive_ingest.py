@@ -26,9 +26,15 @@ def _manual():
         return {}
 
 
+def band_category(title):
+    """밴드 영상은 주중 예배라 제목으로 분류 (AI는 대부분 '통합설교'로 고름)"""
+    return ('수요예배' if '수요' in title else '금요예배' if '금요' in title
+            else '새벽예배' if re.search('새벽|특새', title) else '통합설교')
+
+
 def _new_item(f, date, title):
     return {'year': date[:4], 'id': 'drive_' + f['id'], 'drive': f['id'], 'title': title, 'date': date,
-            'month': '%d월' % int(date[5:7]), 'categoryKo': '통합설교', 'scripture': '', 'summary': '',
+            'month': '%d월' % int(date[5:7]), 'categoryKo': band_category(title), 'scripture': '', 'summary': '',
             'notes': '', 'timeline': [], 'source': 'band'}
 
 

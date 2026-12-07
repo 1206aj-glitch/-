@@ -141,24 +141,26 @@ body.dark-mode main { color:#e2e8f0; }
   </div>
 </header>
 
-<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-10">
 
   <!-- 배너 -->
-  <div class="bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 rounded-3xl p-8 text-white mb-10 shadow-xl border border-indigo-900/40 relative overflow-hidden">
+  <div class="bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 rounded-3xl p-5 sm:p-8 text-white mb-4 sm:mb-10 shadow-xl border border-indigo-900/40 relative overflow-hidden">
     <div class="absolute right-0 bottom-0 opacity-5 text-[14rem] translate-x-12 translate-y-16 pointer-events-none"><svg class="fa-icon" viewBox="0 0 448 512"><path d="M448 296c0 66.3-53.7 120-120 120h-8c-17.7 0-32-14.3-32-32s14.3-32 32-32h8c30.9 0 56-25.1 56-56v-8H320c-35.3 0-64-28.7-64-64V160c0-35.3 28.7-64 64-64h64c35.3 0 64 28.7 64 64v32 32 72zm-256 0c0 66.3-53.7 120-120 120H64c-17.7 0-32-14.3-32-32s14.3-32 32-32h8c30.9 0 56-25.1 56-56v-8H64c-35.3 0-64-28.7-64-64V160c0-35.3 28.7-64 64-64h64c35.3 0 64 28.7 64 64v32 32 72z"/></svg></div>
-    <span class="bg-amber-400/20 text-amber-300 text-xs font-bold px-3 py-1 rounded-full border border-amber-400/30">2026 영적 은혜 가동 전선</span>
-    <h2 class="text-xl sm:text-2xl font-bold mt-4 mb-2 serif text-amber-100">"내 형편에 맞는 생명의 만나와 영적 전술 노트를 펼쳐라"</h2>
-    <p class="text-slate-300 text-sm max-w-4xl font-light leading-relaxed">말씀 카드를 클릭하면 영상이 재생됩니다. 타임라인 항목을 누르면 해당 시간대로 즉시 이동합니다.</p>
+    <span class="hidden sm:inline-block bg-amber-400/20 text-amber-300 text-xs font-bold px-3 py-1 rounded-full border border-amber-400/30">2026 영적 은혜 가동 전선</span>
+    <h2 class="text-base sm:text-2xl font-bold sm:mt-4 mb-1 sm:mb-2 serif text-amber-100">"내 형편에 맞는 생명의 만나와 영적 전술 노트를 펼쳐라"</h2>
+    <p class="text-slate-300 text-xs sm:text-sm max-w-4xl font-light leading-relaxed">말씀 카드를 클릭하면 영상이 재생됩니다. 타임라인 항목을 누르면 해당 시간대로 즉시 이동합니다.</p>
   </div>
 
 
   <!-- 필터 -->
-  <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-200 mb-10 space-y-5">
+  <div class="bg-white rounded-3xl p-4 sm:p-6 shadow-md border border-slate-200 mb-6 sm:mb-10 space-y-5">
     <div class="relative">
       <span class="absolute left-4 top-4 text-slate-400"><svg class="fa-icon" viewBox="0 0 512 512"><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span>
       <input type="text" id="searchInput" oninput="filterCards()" placeholder="키워드, 성경 구절, 찬양 곡명으로 검색..."
         class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-12 pr-4 py-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:bg-white transition">
     </div>
+    <button type="button" onclick="document.getElementById('filterMore').classList.toggle('hidden');this.textContent=this.textContent.indexOf('펼치기')>-1?'▲ 연도·월·상황 접기':'▼ 연도·월·상황 펼치기'" class="md:hidden w-full text-xs font-bold text-indigo-700 bg-indigo-50 rounded-xl py-2.5">▼ 연도·월·상황 펼치기</button>
+    <div id="filterMore" class="hidden md:block space-y-5">
     <div class="grid grid-cols-1 md:grid-cols-3 gap-5 border-t border-slate-100 pt-4">
       <div>
         <label class="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-2"><span class="mr-1 text-indigo-600"><svg class="fa-icon" viewBox="0 0 512 512"><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span>연도</label>
@@ -188,6 +190,7 @@ body.dark-mode main { color:#e2e8f0; }
         <button onclick="setSit('조급인내')" data-sit="조급인내" class="tab-sit px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">⏳ 조급함·기다림</button>
         <button onclick="setSit('나눔전도')" data-sit="나눔전도" class="tab-sit px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">🌱 나눔과 전도</button>
       </div>
+    </div>
     </div>
     <p class="text-xs text-slate-400 font-bold border-t border-slate-100 pt-3" id="counter"><span class="mr-2 text-indigo-500"><svg class="fa-icon" viewBox="0 0 448 512"><path d="M448 80v48c0 44.2-100.3 80-224 80S0 172.2 0 128V80C0 35.8 100.3 0 224 0S448 35.8 448 80zM393.2 214.7c20.8-7.4 39.9-16.9 54.8-28.6V288c0 44.2-100.3 80-224 80S0 332.2 0 288V186.1c14.9 11.8 34 21.2 54.8 28.6C99.7 230.7 159.5 240 224 240s124.3-9.3 169.2-25.3zM0 346.1c14.9 11.8 34 21.2 54.8 28.6C99.7 390.7 159.5 400 224 400s124.3-9.3 169.2-25.3c20.8-7.4 39.9-16.9 54.8-28.6V432c0 44.2-100.3 80-224 80S0 476.2 0 432V346.1z"/></svg></span>로딩 중...</p>
   </div>
@@ -484,6 +487,7 @@ body.dark-mode main { color:#e2e8f0; }
       <div>
         <p class="text-white font-bold text-sm">하늘스크린교회 관리자</p>
         <p class="text-slate-400 text-xs" id="adminDbCount"></p>
+        <p class="text-amber-300 text-xs">여기서 고친 내용은 이 기기에만 저장되고 다른 성도 화면에는 보이지 않습니다</p>
       </div>
     </div>
     <div class="flex items-center gap-2 flex-wrap">
@@ -1089,7 +1093,8 @@ function renderCards(data) {
 // ── 성도 전용 모드: 켜져 있을 때만 밴드(드라이브) 영상 표시 ──
 function isMemberMode() { try { return lsGet('hs_member') === '1'; } catch(e) { return false; } }
 function isBandItem(item) { return !!(item && (item.drive || item.source === 'band')); }
-function visibleDb() { var m = isMemberMode(); return db.filter(function(it){ return m || !isBandItem(it); }); }
+var REMOVED_IDS = ['-z4HkBc9qiY']; // 2019-09-15 누림3 재업로드 전 영상(수정본 EMjlYFhKCsM만 남김)
+function visibleDb() { var m = isMemberMode(); return db.filter(function(it){ return (m || !isBandItem(it)) && REMOVED_IDS.indexOf(it.id) === -1; }); }
 function updateMemberBtn() {
   var on = isMemberMode();
   var b = document.getElementById('memberBtn'); if (!b) return;
@@ -1124,13 +1129,21 @@ function checkMemberLogin() {
   }
 }
 
+// 상황 필터는 AI가 고른 대표 상황 하나만 보면 고난시련·조급인내에 70%가 몰려, 요약·노트에 해당 낱말이 있는 설교도 함께 보여 줌
+var SIT_RE = { 상처치유:/상처|자존감|치유|흉터|회복|위로/, 우울불안:/우울|불안|고독|외로|염려|두려|걱정/,
+  고난시련:/고난|시련|연단|환난|고통|역경/, 실패결핍:/실패|결핍|파선|좌절|가난|낙심/, 분노용서:/미움|분노|용서|화해|원수|증오/,
+  가정가족:/가정|가족|부부|아내|남편|자식/, 조급인내:/조급|인내|기다림|기다리|오래 참/, 나눔전도:/나눔|전도|섬김|이웃|선교|구제/ };
+function matchSit(item, sit) {
+  return sit === 'all' || item.situation === sit || (SIT_RE[sit] && SIT_RE[sit].test(item.title + ' ' + item.summary + ' ' + (item.notes || '')));
+}
+
 function filterCards() {
   const q = document.getElementById('searchInput').value.toLowerCase().trim();
   const yr = document.getElementById('yearFilter').value;
   const filtered = visibleDb().filter(function(item) {
     return (yr === 'all' || item.year === yr) &&
            (curMonth === 'all' || item.month === curMonth) &&
-           (curSit === 'all' || item.situation === curSit) &&
+           matchSit(item, curSit) &&
            (!q || (item.title+item.summary+item.notes+item.scripture).toLowerCase().includes(q));
   });
   var order = (document.getElementById('sortOrder') || {}).value || 'desc';
@@ -1721,7 +1734,7 @@ function init() {
     lsSet('hs_db_v8', JSON.stringify(db));
     lsSet('hs_db_ver', String(DB_VERSION));
   }
-  mergeAutoSermons();
+  mergeAutoSermons(!saved);
   try { var so = lsGet('hs_sort'); if (so) document.getElementById('sortOrder').value = so; } catch(e) {}
   try { updateMemberBtn(); } catch(e) {}
   buildMonthTabs();
@@ -1731,7 +1744,7 @@ function init() {
 }
 
 // GitHub에서 매주 자동으로 추가된 설교를 목록에 합침 (이미 있거나 관리자가 삭제한 영상은 제외)
-function mergeAutoSermons() {
+function mergeAutoSermons(firstVisit) {
   if (typeof AUTO_SERMONS === 'undefined' || !AUTO_SERMONS.length) return;
   var deleted = [];
   try { deleted = JSON.parse(lsGet('hs_deleted') || '[]'); } catch(e) {}
@@ -1746,7 +1759,7 @@ function mergeAutoSermons() {
       // 이전에 자동 등록된 설교가 AI로 정리되었으면 최신 내용으로 교체 (관리자가 직접 수정한 설교는 유지)
       var k = db.findIndex(function(d){ return d.id === s.id; });
       var av = function(x){ return x.ai_v || (x.ai ? 1 : 0); };
-      if (k !== -1 && db[k].auto && !db[k].edited && av(s) > av(db[k])) {
+      if (k !== -1 && db[k].auto && !db[k].edited && (av(s) > av(db[k]) || s.categoryKo !== db[k].categoryKo)) {
         db[k] = Object.assign({}, s, { auto: true, index: db[k].index,
           situation: SITS.indexOf(s.situation) !== -1 ? s.situation : classify(s.title, s.summary, s.notes) });
         updated++;
@@ -1760,7 +1773,8 @@ function mergeAutoSermons() {
   if (updated && !added) lsSet('hs_db_v8', JSON.stringify(db));
   if (added) {
     lsSet('hs_db_v8', JSON.stringify(db));
-    setTimeout(function(){ ytToast('새 설교 ' + added + '편이 추가되었습니다'); }, 600);
+    // 처음 온 사람에게는 전부 '새 설교'라 안내하지 않음
+    if (!firstVisit) setTimeout(function(){ ytToast('새 설교 ' + added + '편이 추가되었습니다'); }, 600);
   }
 }
 
