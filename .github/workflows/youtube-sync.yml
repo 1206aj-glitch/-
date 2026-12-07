@@ -27,6 +27,9 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: 밴드 영상 암호화 도구 설치
+        run: pip install cryptography
+
       - name: 채널 새 영상 확인 후 index.html 갱신
         id: sync
         run: python scripts/sync_youtube.py

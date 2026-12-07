@@ -10,6 +10,7 @@
 import json, os, re, tempfile, time, urllib.parse, urllib.request
 
 import ai_enrich
+import band_lock
 
 FOLDER = os.environ.get('DRIVE_FOLDER_ID', '').strip()
 KEY = os.environ.get('YT_API_KEY', '').strip()
@@ -89,7 +90,7 @@ def ingest(auto, dates, slots):
         skip = set(json.load(open(SKIP_FILE, encoding='utf-8')))
     except Exception:
         skip = set()
-    have = {a.get('drive') for a in auto if a.get('drive')}
+    have = {a.get('dh') for a in auto if a.get('dh')}   # 드라이브 ID 해시 (공개 저장소에 ID를 남기지 않음)
     try:
         files = list_videos()
     except Exception as ex:
@@ -97,12 +98,13 @@ def ingest(auto, dates, slots):
         return 0, False
     todo = []
     for f in files:
-        if f['id'] in have or f['id'] in skip:
+        h = band_lock.drive_hash(f['id'])
+        if h in have or h in skip:
             continue
         date, title = parse_name(f['name'], f.get('createdTime', ''))
         if date in dates:
             print('  밴드 영상 건너뜀 (같은 날짜 설교가 이미 있음):', f['name'])
-            skip.add(f['id'])
+            skip.add(h)
             continue
         todo.append((date, title, f))
     todo.sort(key=lambda x: x[0], reverse=True)
@@ -120,7 +122,7 @@ def ingest(auto, dates, slots):
             print('  밴드 영상 미리 정리 결과가 부족해 건너뜀:', f['name'])
             rest.append((date, title, f))
             continue
-        auto.append(item)
+        auto.append(band_lock.seal(item))
         dates.add(date)
         added += 1
         ai_enrich.progress()
@@ -162,7 +164,7 @@ def ingest(auto, dates, slots):
                 os.remove(tmp)
         item = _new_item(f, date, title)
         ai_enrich._to_item(item, res)
-        auto.append(item)
+        auto.append(band_lock.seal(item))
         dates.add(date)
         added += 1
         ai_enrich.progress()

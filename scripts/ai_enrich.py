@@ -45,7 +45,7 @@ def quota_day():
 
 def waiting(a):
     """아직 AI 정리가 필요하고, 오늘(한도일) 이미 권한 오류로 실패한 영상이 아닌 설교"""
-    if (a.get('ai_v') or 0) >= AI_VERSION:
+    if (a.get('ai_v') or 0) >= AI_VERSION or a.get('ek'):   # 암호화된 밴드 영상은 다시 정리하지 않음
         return False
     if a.get('ai_denied', 0) >= 7:      # 일주일 내내 볼 수 없던 영상은 포기
         return False

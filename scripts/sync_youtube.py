@@ -12,6 +12,7 @@ import xml.etree.ElementTree as ET
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ai_enrich
 import drive_ingest
+import band_lock
 from datetime import datetime, timedelta, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -369,8 +370,11 @@ def main():
 
     auto = json.loads(read_block(html, AUTO_S, AUTO_E).strip().removeprefix('var AUTO_SERMONS =').rstrip(';').strip() or '[]')
     for it in auto:   # 밴드 영상 분류는 제목 기준(수요·금요·새벽예배)으로 맞춤
-        if it.get('source') == 'band':
+        if it.get('source') == 'band' and 'title' in it:   # 예전 평문 항목만 (암호화 항목은 drive_ingest에서 분류됨)
             it['categoryKo'] = drive_ingest.band_category(it['title'])
+    sealed = {it['dh'] for it in auto if it.get('dh')}   # 평문 밴드 영상이 남아 있으면 암호화(이미 암호화된 것은 버림)
+    auto[:] = [it if not it.get('drive') else band_lock.seal(it) for it in auto
+               if not (it.get('drive') and band_lock.drive_hash(it['drive']) in sealed)]
     ai_enrich.progress.hook = lambda: checkpoint(auto)   # 한 편씩 바로 사이트에 저장
     existing = set(re.findall(r'\bid\s*:\s*"([\w-]{11})"', html)) | set(re.findall(r'"id"\s*:\s*"([\w-]{11})"', html))
 
