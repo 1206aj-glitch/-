@@ -902,7 +902,7 @@ function showThumb(videoId) {
     '<img class="thumb-bg" src="' + thumbUrl + '" onerror="this.src=\'https://i.ytimg.com/vi/' + videoId + '/default.jpg\'">' +
     '<div class="thumb-overlay" onclick="openInYouTube(0)">' +
       '<div class="play-ring"><svg width="28" height="28" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg></div>' +
-      '<span class="play-label">▶ 유튜브에서 재생하기</span>' +
+      '<span class="play-label">▶ 영상 재생하기</span>' +
     '</div>';
 }
 
@@ -928,6 +928,7 @@ function openInYouTube(startSec) {
   if (activeItem.drive) return playDrive(startSec);
   var vid = activeItem.id;
   var sec = parseInt(startSec) || 0;
+  if (location.protocol !== 'file:') return playYtEmbed(vid, sec);   // 사이트(https)에서는 화면 안에서 재생
 
   // ── URL 결정 ──
   var url;
@@ -982,6 +983,31 @@ function openInYouTube(startSec) {
 
 function loadPlayer(startSec) { openInYouTube(startSec || 0); }
 
+// 유튜브 퍼가기 플레이어: 타임라인을 누르면 그 시점으로 이동, 재생 위치는 플레이어가 알려줌
+var ytTime = null;
+function ytCmd(func, args) {
+  var f = document.getElementById('ytFrame');
+  if (f) f.contentWindow.postMessage(JSON.stringify({ event:'command', func:func, args:args }), '*');
+}
+function playYtEmbed(vid, sec) {
+  var f = document.getElementById('ytFrame');
+  if (f && f.dataset.vid === vid) { ytCmd('seekTo', [sec, true]); ytCmd('playVideo', []); return; }
+  var box = document.getElementById('playerBox');
+  box.innerHTML = '<iframe id="ytFrame" data-vid="' + vid + '" src="https://www.youtube.com/embed/' + vid +
+    '?autoplay=1&playsinline=1&rel=0&enablejsapi=1&start=' + sec + '&origin=' + encodeURIComponent(location.origin) +
+    '" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+  ytTime = null;
+  document.getElementById('ytFrame').addEventListener('load', function () {
+    this.contentWindow.postMessage(JSON.stringify({ event:'listening', id:'ytFrame' }), '*');
+  });
+  playStartWall = Date.now(); playStartSec = sec;
+  startProgress(); updateYtLink(sec);
+}
+window.addEventListener('message', function (e) {
+  if (!/youtube(-nocookie)?\.com$/.test(new URL(e.origin || 'http://x').hostname)) return;
+  try { var d = JSON.parse(e.data); if (d.info && typeof d.info.currentTime === 'number') ytTime = d.info.currentTime; } catch (x) {}
+});
+
 // ────────────────────────────────────────────────
 // 타임라인 하이라이트 (경과 시간 기반)
 // ────────────────────────────────────────────────
@@ -991,7 +1017,8 @@ function startProgress() {
     if (!activeItem) return;
     const elapsed = Math.floor((Date.now() - playStartWall) / 1000);
     const dv = document.getElementById('driveVideo');
-    const cur = dv ? Math.floor(dv.currentTime) : playStartSec + elapsed;
+    const cur = dv ? Math.floor(dv.currentTime)
+      : (document.getElementById('ytFrame') && ytTime !== null) ? Math.floor(ytTime) : playStartSec + elapsed;
     const tl = activeItem.timeline;
     let node = null;
     for (let i = tl.length - 1; i >= 0; i--) {
