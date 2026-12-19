@@ -19,6 +19,6 @@ try { pkcs8 = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: un(lock.iv) }, 
 catch { console.log('지금 비밀번호가 틀렸습니다.'); process.exit(1); }
 const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
 const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await aesKey(newPw, salt, lock.iter), pkcs8);
-const next = { iter: lock.iter, salt: b64(salt), iv: b64(iv), ct: b64(new Uint8Array(ct)) };
+const next = { ...lock, salt: b64(salt), iv: b64(iv), ct: b64(new Uint8Array(ct)) };   // vk(영상 재생 키) 등 다른 칸은 그대로
 fs.writeFileSync(HTML, html.replace(html.slice(html.indexOf(S), html.indexOf(E) + E.length), S + 'var BAND_LOCK = ' + JSON.stringify(next) + ';' + E));
 console.log('비밀번호를 바꿨습니다. index.html 을 커밋·푸시하면 사이트에 반영됩니다.');

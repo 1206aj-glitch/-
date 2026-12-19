@@ -845,9 +845,21 @@ function showDriveThumb(fid) {
       '<span class="play-label">▶ 영상 재생하기 (밴드 영상)</span>' +
     '</div>';
 }
+var bandVideoKey = '';   // 성도 잠금을 풀면 채워짐(드라이브 영상 직접 재생용, 이 사이트 주소에서만 쓰이게 제한된 키)
 function playDrive(startSec) {
   var fid = activeItem.drive, sec = parseInt(startSec) || 0;
   var box = document.getElementById('playerBox');
+  var v = document.getElementById('driveVideo');
+  if (v && v.dataset.fid === fid) { v.currentTime = sec; v.play().catch(function(){}); return; }   // 타임라인 → 바로 이동
+  if (bandVideoKey && !box.dataset.noVideo) {
+    // 휴대폰 자체 플레이어로 재생(전체화면·배속·구간 이동이 됨). 안 되면 아래 드라이브 화면으로
+    box.innerHTML = '<video id="driveVideo" data-fid="' + fid + '" controls playsinline autoplay preload="metadata" poster="' + driveThumb(fid) +
+      '" src="https://www.googleapis.com/drive/v3/files/' + fid + '?alt=media&key=' + encodeURIComponent(bandVideoKey) + '#t=' + sec + '" style="background:#000"></video>';
+    document.getElementById('driveVideo').addEventListener('error', function () { this.remove(); box.dataset.noVideo = '1'; playDrive(sec); box.dataset.noVideo = ''; });
+    playStartWall = Date.now(); playStartSec = sec;
+    startProgress(); updateYtLink(sec);
+    return;
+  }
   // 드라이브 플레이어는 폭이 좁으면(휴대폰) 영상을 확대·잘라서 보여줌 → 640x360 크기로 띄우고 화면 폭에 맞게 축소
   box.innerHTML = '<iframe id="driveFrame" src="https://drive.google.com/file/d/' + fid + '/preview' + (sec > 0 ? '?t=' + sec : '') +
     '" style="position:absolute;left:0;top:0;width:640px;height:360px;border:0;transform-origin:0 0" allow="autoplay; fullscreen" allowfullscreen></iframe>';
@@ -978,7 +990,8 @@ function startProgress() {
   progressTimer = setInterval(function() {
     if (!activeItem) return;
     const elapsed = Math.floor((Date.now() - playStartWall) / 1000);
-    const cur = playStartSec + elapsed;
+    const dv = document.getElementById('driveVideo');
+    const cur = dv ? Math.floor(dv.currentTime) : playStartSec + elapsed;
     const tl = activeItem.timeline;
     let node = null;
     for (let i = tl.length - 1; i >= 0; i--) {
@@ -1001,7 +1014,7 @@ function stopProgress() {
 function updateYtLink(sec) {
   if (!activeItem) return;
   var bb = document.getElementById('bigBtn');
-  if (bb) bb.style.display = activeItem.drive && document.getElementById('driveFrame') && document.fullscreenEnabled ? 'flex' : 'none';
+  if (bb) bb.style.display = activeItem.drive && (document.getElementById('driveFrame') || document.getElementById('driveVideo')) && document.fullscreenEnabled ? 'flex' : 'none';
   if (activeItem.drive) {
     var da = document.getElementById('ytLink'), dt = document.getElementById('ytLinkText');
     if (da) da.href = 'https://drive.google.com/file/d/' + activeItem.drive + '/view';
@@ -1137,11 +1150,13 @@ async function unlockBand(pw) {   // 비밀번호가 틀리면 첫 decrypt에서
     if (SITS.indexOf(it.situation) === -1) it.situation = classify(it.title, it.summary, it.notes);
     out.push(it);
   }
+  bandVideoKey = '';
+  if (L.vk) try { bandVideoKey = new TextDecoder().decode(await sub.decrypt({ name:'RSA-OAEP' }, priv, b64u8(L.vk))); } catch(e) {}
   db = dbNoBand().concat(out);
   bandUnlocked = true;
 }
 function setMemberOff() {
-  bandUnlocked = false; db = dbNoBand();
+  bandUnlocked = false; db = dbNoBand(); bandVideoKey = '';
   try { lsDel('hs_member_pw'); } catch(e) {}
   updateMemberBtn(); buildMonthTabs(); filterCards();
 }
