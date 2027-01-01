@@ -7,6 +7,7 @@ Gemini가 설교 영상을 직접 보고 요약·키워드·성경구절·타임
   영상 사이에 쉬는 시간을 두고 처리합니다. 남은 설교는 다음 실행 때 이어서 처리됩니다.
 """
 import json, os, re, time, urllib.error, urllib.request
+from datetime import datetime, timedelta
 
 GEMINI_KEY = os.environ.get('GEMINI_API_KEY', '').strip()
 MODELS = [m.strip() for m in os.environ.get('GEMINI_MODEL', 'gemini-3.8-flash').split(',') if m.strip()]
@@ -362,6 +363,7 @@ def enrich(auto):
         return 0
     print('  AI 정리 대기 %d편 → 이번에 최대 %d편 처리' % (len(todo), MAX_PER_RUN))
     done = 0
+    recent = (datetime.now() - timedelta(days=3)).strftime('%Y-%m-%d')
     perm_fail = 0
     quota_hit = False
     enrich.quota_hit = False
@@ -395,7 +397,8 @@ def enrich(auto):
                 break
             # 403 권한 오류는 그 영상만의 문제일 수 있음(방금 올린 생방송·처리 중 영상 등) → 다음 영상으로.
             # 다만 연속 3편이 모두 403이면 키 문제로 보고 중단
-            if 'PERMISSION_DENIED' in str(ex) or 'permission_denied' in str(ex):
+            # 생방송 다시보기는 처리에 반나절 넘게 걸리고 그동안 403이 아닌 오류도 남 → 최근 3일 영상은 똑같이 기다림
+            if 'PERMISSION_DENIED' in str(ex) or 'permission_denied' in str(ex) or item['date'] >= recent:
                 item['ai_denied'] = item.get('ai_denied', 0) + 1
                 item['ai_denied_on'] = quota_day()
                 perm_fail += 1
